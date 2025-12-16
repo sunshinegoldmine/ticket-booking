@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketHub Pro - Professional Ticket Booking System</title>
+    <meta name="description" content="Book tickets for concerts, sports events, theater shows, and more with TicketHub Pro">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes slide-in {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .animate-slide-in {
+            animation: slide-in 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Lucide React Icons (imported from CDN)
+        const Icon = ({ name, className = "w-5 h-5", ...props }) => {
+            const icons = {
+                Calendar: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                ),
+                MapPin: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                ),
+                Clock: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                ),
+                Star: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                ),
+                Search: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                ),
+                ShoppingCart: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="9" cy="21" r="1"/>
+                        <circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                ),
+                Ticket: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M13 5v2"/>
+                        <path d="M13 17v2"/>
+                        <path d="M13 11v2"/>
+                    </svg>
+                ),
+                Users: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                ),
+                Heart: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                ),
+                Check: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                ),
+                X: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                ),
+                CreditCard: () => (
+                    <svg className={className} {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                        <line x1="1" y1="10" x2="23" y2="10"/>
+                    </svg>
+                )
+            };
+            const IconComponent = icons[name];
+            return IconComponent ? <IconComponent /> : null;
+        };
+
+        const TicketBookingSystem = () => {
+            const [view, setView] = useState('browse');
+            const [selectedEvent, setSelectedEvent] = useState(null);
+            const [cart, setCart] = useState([]);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [categoryFilter, setCategoryFilter] = useState('all');
+            const [priceRange, setPriceRange] = useState([0, 500]);
+            const [favorites, setFavorites] = useState([]);
+            const [selectedSeats, setSelectedSeats] = useState([]);
+            const [bookingStep, setBookingStep] = useState(1);
+            const [formData, setFormData] = useState({
+                firstName: '', lastName: '', email: '', phone: '', cardNumber: '', expiry: '', cvv: ''
+            });
+            const [notification, setNotification] = useState(null);
+
+            const events = [
+                {
+                    id: 1, name: "Summer Music Festival 2025", category: "music", date: "2025-07-15", time: "18:00",
+                    venue: "Central Park Arena", city: "New York", price: 89, rating: 4.8, reviews: 1240,
+                    image: "🎵", description: "Experience the biggest summer music festival featuring top artists from around the world.",
+                    capacity: 5000, available: 3200, featured: true, tags: ["Outdoor", "Multi-day", "Festival"]
+                },
+                {
+                    id: 2, name: "NBA Finals Game 5", category: "sports", date: "2025-06-20", time: "20:00",
+                    venue: "Madison Square Garden", city: "New York", price: 250, rating: 4.9, reviews: 890,
+                    image: "🏀", description: "Watch the championship unfold in this crucial Game 5 showdown.",
+                    capacity: 20000, available: 1500, featured: true, tags: ["Basketball", "Finals", "Prime Time"]
+                },
+                {
+                    id: 3, name: "Broadway: The Musical", category: "theater", date: "2025-05-10", time: "19:30",
+                    venue: "Broadway Theater", city: "New York", price: 120, rating: 4.7, reviews: 2100,
+                    image: "🎭", description: "Award-winning musical that captivates audiences with stunning performances.",
+                    capacity: 1500, available: 450, featured: false, tags: ["Musical", "Drama", "Tony Winner"]
+                },
+                {
+                    id: 4, name: "Champions League Final", category: "sports", date: "2025-05-30", time: "21:00",
+                    venue: "Wembley Stadium", city: "London", price: 180, rating: 4.9, reviews: 3400,
+                    image: "⚽", description: "The pinnacle of European football. Don't miss this historic match.",
+                    capacity: 90000, available: 12000, featured: true, tags: ["Soccer", "Finals", "International"]
+                },
+                {
+                    id: 5, name: "Comedy Night Live", category: "comedy", date: "2025-04-25", time: "20:30",
+                    venue: "Laugh Factory", city: "Los Angeles", price: 45, rating: 4.6, reviews: 780,
+                    image: "😂", description: "Top comedians performing their newest material in an intimate setting.",
+                    capacity: 400, available: 120, featured: false, tags: ["Stand-up", "Late Night", "Adults Only"]
+                },
+                {
+                    id: 6, name: "Rock Legends Tour", category: "music", date: "2025-08-12", time: "19:00",
+                    venue: "The Forum", city: "Los Angeles", price: 95, rating: 4.8, reviews: 1560,
+                    image: "🎸", description: "Classic rock legends reunite for an unforgettable night of hits.",
+                    capacity: 17500, available: 8900, featured: true, tags: ["Rock", "Reunion", "Arena"]
+                },
+                {
+                    id: 7, name: "Tennis Grand Slam", category: "sports", date: "2025-09-05", time: "15:00",
+                    venue: "Arthur Ashe Stadium", city: "New York", price: 160, rating: 4.7, reviews: 920,
+                    image: "🎾", description: "Witness world-class tennis at the US Open finals.",
+                    capacity: 23771, available: 5600, featured: false, tags: ["Tennis", "Grand Slam", "Finals"]
+                },
+                {
+                    id: 8, name: "Classical Symphony Night", category: "music", date: "2025-06-08", time: "20:00",
+                    venue: "Carnegie Hall", city: "New York", price: 75, rating: 4.9, reviews: 1100,
+                    image: "🎻", description: "Renowned orchestra performs Beethoven and Mozart masterpieces.",
+                    capacity: 2804, available: 890, featured: false, tags: ["Classical", "Orchestra", "Formal"]
+                }
+            ];
+
+            const seatLayout = [
+                ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'],
+                ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'],
+                ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'],
+                ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'],
+                ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8']
+            ];
+
+            const occupiedSeats = ['A2', 'B3', 'C5', 'D1', 'E4'];
+
+            const showNotification = (message, type = 'success') => {
+                setNotification({ message, type });
+                setTimeout(() => setNotification(null), 3000);
+            };
+
+            const filteredEvents = events.filter(event => {
+                const matchesSearch = event.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                     event.city.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesCategory = categoryFilter === 'all' || event.category === categoryFilter;
+                const matchesPrice = event.price >= priceRange[0] && event.price <= priceRange[1];
+                return matchesSearch && matchesCategory && matchesPrice;
+            });
+
+            const toggleFavorite = (eventId) => {
+                setFavorites(prev => 
+                    prev.includes(eventId) ? prev.filter(id => id !== eventId) : [...prev, eventId]
+                );
+                showNotification(favorites.includes(eventId) ? 'Removed from favorites' : 'Added to favorites');
+            };
+
+            const toggleSeat = (seat) => {
+                if (occupiedSeats.includes(seat)) return;
+                setSelectedSeats(prev =>
+                    prev.includes(seat) ? prev.filter(s => s !== seat) : [...prev, seat]
+                );
+            };
+
+            const addToCart = () => {
+                if (selectedSeats.length === 0) {
+                    showNotification('Please select at least one seat', 'error');
+                    return;
+                }
+                const cartItem = {
+                    event: selectedEvent,
+                    seats: [...selectedSeats],
+                    quantity: selectedSeats.length,
+                    total: selectedEvent.price * selectedSeats.length
+                };
+                setCart(prev => [...prev, cartItem]);
+                showNotification(`${selectedSeats.length} ticket(s) added to cart`);
+                setSelectedSeats([]);
+                setView('cart');
+            };
+
+            const removeFromCart = (index) => {
+                setCart(prev => prev.filter((_, i) => i !== index));
+                showNotification('Item removed from cart');
+            };
+
+            const proceedToCheckout = () => {
+                if (cart.length === 0) {
+                    showNotification('Your cart is empty', 'error');
+                    return;
+                }
+                setView('checkout');
+                setBookingStep(1);
+            };
+
+            const handleInputChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            const validateStep = (step) => {
+                if (step === 1) {
+                    const { firstName, lastName, email, phone } = formData;
+                    if (!firstName || !lastName || !email || !phone) {
+                        showNotification('Please fill all personal information', 'error');
+                        return false;
+                    }
+                    if (!/\S+@\S+\.\S+/.test(email)) {
+                        showNotification('Please enter a valid email', 'error');
+                        return false;
+                    }
+                } else if (step === 2) {
+                    const { cardNumber, expiry, cvv } = formData;
+                    if (!cardNumber || !expiry || !cvv) {
+                        showNotification('Please fill all payment details', 'error');
+                        return false;
+                    }
+                }
+                return true;
+            };
+
+            const nextStep = () => {
+                if (validateStep(bookingStep)) {
+                    setBookingStep(prev => prev + 1);
+                }
+            };
+
+            const completeBooking = () => {
+                if (validateStep(2)) {
+                    showNotification('Booking confirmed! Check your email for tickets.');
+                    setTimeout(() => {
+                        setCart([]);
+                        setFormData({ firstName: '', lastName: '', email: '', phone: '', cardNumber: '', expiry: '', cvv: '' });
+                        setView('browse');
+                        setBookingStep(1);
+                    }, 2000);
+                }
+            };
+
+            const cartTotal = cart.reduce((sum, item) => sum + item.total, 0);
+            const serviceFee = cartTotal * 0.1;
+            const finalTotal = cartTotal + serviceFee;
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50">
+                    {/* Header */}
+                    <header className="bg-white shadow-md sticky top-0 z-50">
+                        <div className="max-w-7xl mx-auto px-4 py-4">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-2">
+                                    <Icon name="Ticket" className="w-8 h-8 text-purple-600" />
+                                    <h1 className="text-2xl font-bold text-gray-800">TicketHub Pro</h1>
+                                </div>
+                                <nav className="hidden md:flex space-x-6">
+                                    <button onClick={() => setView('browse')} className="text-gray-700 hover:text-purple-600 font-medium">Events</button>
+                                    <button onClick={() => setView('cart')} className="text-gray-700 hover:text-purple-600 font-medium flex items-center">
+                                        <Icon name="ShoppingCart" className="w-5 h-5 mr-1" />
+                                        Cart ({cart.length})
+                                    </button>
+                                </nav>
+                                <button onClick={() => setView('cart')} className="relative bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+                                    <Icon name="ShoppingCart" className="w-5 h-5" />
+                                    {cart.length > 0 && (
+                                        <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">
+                                            {cart.length}
+                                        </span>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Notification */}
+                    {notification && (
+                        <div className={`fixed top-20 right-4 z-50 px-6 py-4 rounded-lg shadow-lg flex items-center space-x-2 ${
+                            notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                        } text-white animate-slide-in`}>
+                            <Icon name={notification.type === 'success' ? 'Check' : 'X'} className="w-5 h-5" />
+                            <span>{notification.message}</span>
+                        </div>
+                    )}
+
+                    <div className="max-w-7xl mx-auto px-4 py-8">
+                        {/* Browse Events View */}
+                        {view === 'browse' && !selectedEvent && (
+                            <div>
+                                {/* Search and Filters */}
+                                <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div className="relative">
+                                            <Icon name="Search" className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                                            <input
+                                                type="text"
+                                                placeholder="Search events or cities..."
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <select
+                                            value={categoryFilter}
+                                            onChange={(e) => setCategoryFilter(e.target.value)}
+                                            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                        >
+                                            <option value="all">All Categories</option>
+                                            <option value="music">Music</option>
+                                            <option value="sports">Sports</option>
+                                            <option value="theater">Theater</option>
+                                            <option value="comedy">Comedy</option>
+                                        </select>
+                                        <div className="flex items-center space-x-2">
+                                            <span className="text-sm text-gray-600">Price:</span>
+                                            <input
+                                                type="range"
+                                                min="0"
+                                                max="500"
+                                                value={priceRange[1]}
+                                                onChange={(e) => setPriceRange([0, parseInt(e.target.value)])}
+                                                className="flex-1"
+                                            />
+                                            <span className="text-sm font-semibold">${priceRange[1]}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Featured Events */}
+                                <div className="mb-8">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-4">Featured Events</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {filteredEvents.filter(e => e.featured).map(event => (
+                                            <div key={event.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                                                <div className="bg-gradient-to-br from-purple-500 to-blue-500 p-8 text-center">
+                                                    <div className="text-6xl mb-2">{event.image}</div>
+                                                    <span className="inline-block bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">FEATURED</span>
+                                                </div>
+                                                <div className="p-6">
+                                                    <h3 className="text-xl font-bold text-gray-800 mb-2">{event.name}</h3>
+                                                    <div className="flex items-center text-yellow-500 mb-3">
+                                                        <Icon name="Star" className="w-4 h-4 fill-current" />
+                                                        <span className="ml-1 text-sm font-semibold">{event.rating}</span>
+                                                        <span className="ml-1 text-xs text-gray-500">({event.reviews} reviews)</span>
+                                                    </div>
+                                                    <div className="space-y-2 mb-4 text-sm text-gray-600">
+                                                        <div className="flex items-center">
+                                                            <Icon name="Calendar" className="w-4 h-4 mr-2" />
+                                                            <span>{event.date} at {event.time}</span>
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <Icon name="MapPin" className="w-4 h-4 mr-2" />
+                                                            <span>{event.venue}, {event.city}</span>
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <Icon name="Users" className="w-4 h-4 mr-2" />
+                                                            <span>{event.available.toLocaleString()} / {event.capacity.toLocaleString()} available</span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex flex-wrap gap-2 mb-4">
+                                                        {event.tags.map(tag => (
+                                                            <span key={tag} className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">{tag}</span>
+                                                        ))}
+                                                    </div>
+                                                    <div className="flex items-center justify-between">
+                                                        <div>
+                                                            <span className="text-2xl font-bold text-purple-600">${event.price}</span>
+                                                            <span className="text-sm text-gray-500">/ticket</span>
+                                                        </div>
+                                                        <div className="flex space-x-2">
+                                                            <button
+                                                                onClick={() => toggleFavorite(event.id)}
+                                                                className={`p-2 rounded-lg ${favorites.includes(event.id) ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'}`}
+                                                            >
+                                                                <Icon name="Heart" className={`w-5 h-5 ${favorites.includes(event.id) ? 'fill-current' : ''}`} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => setSelectedEvent(event)}
+                                                                className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 font-semibold"
+                                                            >
+                                                                Book Now
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* All Events */}
+                                <div>
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-4">All Events</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        {filteredEvents.filter(e => !e.featured).map(event => (
+                                            <div key={event.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all">
+                                                <div className="bg-gradient-to-br from-indigo-400 to-purple-400 p-6 text-center">
+                                                    <div className="text-5xl">{event.image}</div>
+                                                </div>
+                                                <div className="p-4">
+                                                    <h3 className="text-lg font-bold text-gray-800 mb-2">{event.name}</h3>
+                                                    <div className="flex items-center text-yellow-500 mb-2">
+                                                        <Icon name="Star" className="w-3 h-3 fill-current" />
+                                                        <span className="ml-1 text-xs">{event.rating}</span>
+                                                    </div>
+                                                    <div className="text-xs text-gray-600 space-y-1 mb-3">
+                                                        <div className="flex items-center">
+                                                            <Icon name="Calendar" className="w-3 h-3 mr-1" />
+                                                            <span>{event.date}</span>
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <Icon name="MapPin" className="w-3 h-3 mr-1" />
+                                                            <span>{event.city}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-lg font-bold text-purple-600">${event.price}</span>
+                                                        <button
+                                                            onClick={() => setSelectedEvent(event)}
+                                                            className="bg-purple-600 text-white px-3 py-1 rounded text-sm hover:bg-purple-700"
+                                                        >
+                                                            Book
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Event Details & Seat Selection */}
+                        {view === 'browse' && selectedEvent && (
+                            <div className="bg-white rounded-xl shadow-lg p-8">
+                                <button onClick={() => setSelectedEvent(null)} className="text-purple-600 mb-6 flex items-center hover:underline">
+                                    ← Back to Events
+                                </button>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    <div>
+                                        <div className="bg-gradient-to-br from-purple-500 to-blue-500 rounded-xl p-12 text-center mb-6">
+                                            <div className="text-8xl mb-4">{selectedEvent.image}</div>
+                                            <h2 className="text-3xl font-bold text-white">{selectedEvent.name}</h2>
+                                        </div>
+                                        <div className="space-y-4">
+                                            <div className="flex items-start">
+                                                <Icon name="Calendar" className="w-6 h-6 text-purple-600 mr-3 mt-1" />
+                                                <div>
+                                                    <p className="font-semibold text-gray-800">Date & Time</p>
+                                                    <p className="text-gray-600">{selectedEvent.date} at {selectedEvent.time}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-start">
+                                                <Icon name="MapPin" className="w-6 h-6 text-purple-600 mr-3 mt-1" />
+                                                <div>
+                                                    <p className="font-semibold text-gray-800">Venue</p>
+                                                    <p className="text-gray-600">{selectedEvent.venue}</p>
+                                                    <p className="text-gray-600">{selectedEvent.city}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-start">
+                                                <Icon name="Users" className="w-6 h-6 text-purple-600 mr-3 mt-1" />
+                                                <div>
+                                                    <p className="font-semibold text-gray-800">Availability</p>
+                                                    <p className="text-gray-600">{selectedEvent.available.toLocaleString()} tickets remaining</p>
+                                                </div>
+                                            </div>
+                                            <div className="bg-gray-50 p-4 rounded-lg">
+                                                <p className="text-gray-700">{selectedEvent.description}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 className="text-2xl font-bold text-gray-800 mb-4">Select Your Seats</h3>
+                                        <div className="bg-gray-800 text-white text-center py-2 rounded-t-lg mb-4">
+                                            🎬 STAGE / SCREEN 🎬
+                                        </div>
+                                        <div className="space-y-2 mb-6">
+                                            {seatLayout.map((row, rowIdx) => (
+                                                <div key={rowIdx} className="flex justify-center space-x-2">
+                                                    {row.map(seat => {
+                                                        const isOccupied = occupiedSeats.includes(seat);
+                                                        const isSelected = selectedSeats.includes(seat);
+                                                        return (
+                                                            <button
+                                                                key={seat}
+                                                                onClick={() => toggleSeat(seat)}
+                                                                disabled={isOccupied}
+                                                                className={`w-12 h-12 rounded-lg font-semibold text-sm transition-all ${
+                                                                    isOccupied ? 'bg-gray-300 text-gray-500 cursor-not-allowed' :
+                                                                    isSelected ? 'bg-purple-600 text-white transform scale-110' :
+                                                                    'bg-green-100 text-green-800 hover:bg-green-200'
+                                                                }`}
+                                                            >
+                                                                {seat}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="flex items-center justify-center space-x-6 mb-6 text-sm">
+                                            <div className="flex items-center">
+                                                <div className="w-6 h-6 bg-green-100 rounded mr-2"></div>
+                                                <span>Available</span>
+                                            </div>
+                                            <div className="flex items-center">
+                                                <div className="w-6 h-6 bg-purple-600 rounded mr-2"></div>
+                                                <span>Selected</span>
+                                            </div>
+                                            <div className="flex items-center">
+                                                <div className="w-6 h-6 bg-gray-300 rounded mr-2"></div>
+                                                <span>Occupied</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-purple-50 p-6 rounded-lg mb-6">
+                                            <div className="flex justify-between items-center mb-2">
+                                                <span className="text-gray-700">Selected Seats:</span>
+                                                <span className="font-semibold">{selectedSeats.join(', ') || 'None'}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center mb-2">
+                                                <span className="text-gray-700">Quantity:</span>
+                                                <span className="font-semibold">{selectedSeats.length} ticket(s)</span>
+                                            </div>
+                                            <div className="flex justify-between items-center text-lg font-bold text-purple-600">
+                                                <span>Total:</span>
+                                                <span>${(selectedSeats.length * selectedEvent.price).toFixed(2)}</span>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={addToCart}
+                                            disabled={selectedSeats.length === 0}
+                                            className="w-full bg-purple-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all"
+                                        >
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Cart View */}
+                        {view === 'cart' && (
+                            <div className="bg-white rounded-xl shadow-lg p-8">
+                                <h2 className="text-3xl font-bold text-gray-800 mb-6">Shopping Cart</h2>
+                                {cart.length === 0 ? (
+                                    <div className="text-center py-12">
+                                        <Icon name="ShoppingCart" className="w-24 h-24 text-gray-300 mx-auto mb-4" />
+                                        <p className="text-xl text-gray-500 mb-4">Your cart is empty</p>
+                                        <button onClick={() => setView('browse')} className="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700">
+                                            Browse Events
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div className="space-y-4 mb-6">
+                                            {cart.map((item, index) => (
+                                                <div key={index} className="flex items-center justify-between border-b pb-4">
+                                                    <div className="flex items-center space-x-4">
+                                                        <div className="text-4xl">{item.event.image}</div>
+                                                        <div>
+                                                            <h3 className="font-bold text-gray-800">{item.event.name}</h3>
+                                                            <p className="text-sm text-gray-600">{item.event.date} at {item.event.time}</p>
+                                                            <p className="text-sm text-gray-600">Seats: {item.seats.join(', ')}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <p className="text-lg font-bold text-purple-600">${item.total.toFixed(2)}</p>
+                                                        <p className="text-sm text-gray-500">{item.quantity} × ${item.event.price}</p>
+                                                        <button onClick={() => removeFromCart(index)} className="text-red-600 text-sm hover:underline mt-2">
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="bg-gray-50 p-6 rounded-lg mb-6">
+                                            <div className="flex justify-between mb-2">
+                                                <span className="text-gray-700">Subtotal:</span>
+                                                <span className="font-semibold">${cartTotal.toFixed(2)}</span>
+                                            </div>
+                                            <div className="flex justify-between mb-2">
+                                                <span className="text-gray-700">Service Fee (10%):</span>
+                                                <span className="font-semibold">${serviceFee.toFixed(2)}</span>
+                                            </div>
+                                            <div className="flex justify-between text-xl font-bold text-purple-600 pt-2 border-t">
+                                                <span>Total:</span>
+                                                <span>${finalTotal.toFixed(2)}</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex space-x-4">
+                                            <button onClick={() => setView('browse')} className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300">
+                                                Continue Shopping
+                                            </button>
+                                            <button onClick={proceedToCheckout} className="flex-1 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 font-bold">
+                                                Proceed to Checkout
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Checkout View */}
+                        {view === 'checkout' && (
+                            <div className="bg-white rounded-xl shadow-lg p-8">
+                                <h2 className="text-3xl font-bold text-gray-800 mb-6">Checkout</h2>
+                                
+                                {/* Progress Steps */}
+                                <div className="flex items-center justify-center mb-8">
+                                    {[1, 2, 3].map(step => (
+                                        <React.Fragment key={step}>
+                                            <div className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                                                bookingStep >= step ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-500'
+                                            } font-bold`}>
+                                                {step}
+                                            </div>
+                                            {step < 3 && <div className={`w-24 h-1 ${bookingStep > step ? 'bg-purple-600' : 'bg-gray-200'}`}></div>}
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+
+                                {/* Step 1: Personal Information */}
+                                {bookingStep === 1 && (
+                                    <div className="max-w-2xl mx-auto">
+                                        <h3 className="text-xl font-bold mb-4">Personal Information</h3>
+                                        <div className="grid grid-cols-2 gap-4 mb-6">
+                                            <input
+                                                type="text"
+                                                name="firstName"
+                                                placeholder="First Name"
+                                                value={formData.firstName}
+                                                onChange={handleInputChange}
+                                                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                            />
+                                            <input
+                                                type="text"
+                                                name="lastName"
+                                                placeholder="Last Name"
+                                                value={formData.lastName}
+                                                onChange={handleInputChange}
+                                                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                            />
+                                            <input
+                                                type="email"
+                                                name="email"
+                                                placeholder="Email Address"
+                                                value={formData.email}
+                                                onChange={handleInputChange}
+                                                className="col-span-2 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                            />
+                                            <input
+                                                type="tel"
+                                                name="phone"
+                                                placeholder="Phone Number"
+                                                value={formData.phone}
+                                                onChange={handleInputChange}
+                                                className="col-span-2 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                            />
+                                        </div>
+                                        <button onClick={nextStep} className="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 font-bold">
+                                            Continue to Payment
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Step 2: Payment */}
+                                {bookingStep === 2 && (
+                                    <div className="max-w-2xl mx-auto">
+                                        <h3 className="text-xl font-bold mb-4">Payment Information</h3>
+                                        <div className="space-y-4 mb-6">
+                                            <input
+                                                type="text"
+                                                name="cardNumber"
+                                                placeholder="Card Number"
+                                                value={formData.cardNumber}
+                                                onChange={handleInputChange}
+                                                maxLength="16"
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                            />
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <input
+                                                    type="text"
+                                                    name="expiry"
+                                                    placeholder="MM/YY"
+                                                    value={formData.expiry}
+                                                    onChange={handleInputChange}
+                                                    maxLength="5"
+                                                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                                />
+                                                <input
+                                                    type="text"
+                                                    name="cvv"
+                                                    placeholder="CVV"
+                                                    value={formData.cvv}
+                                                    onChange={handleInputChange}
+                                                    maxLength="3"
+                                                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="flex space-x-4">
+                                            <button onClick={() => setBookingStep(1)} className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300">
+                                                Back
+                                            </button>
+                                            <button onClick={nextStep} className="flex-1 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 font-bold">
+                                                Review Order
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Step 3: Review & Confirm */}
+                                {bookingStep === 3 && (
+                                    <div className="max-w-2xl mx-auto">
+                                        <h3 className="text-xl font-bold mb-4">Review Your Order</h3>
+                                        <div className="bg-gray-50 p-6 rounded-lg mb-6">
+                                            <div className="mb-4">
+                                                <h4 className="font-semibold mb-2">Personal Information</h4>
+                                                <p className="text-gray-700">{formData.firstName} {formData.lastName}</p>
+                                                <p className="text-gray-700">{formData.email}</p>
+                                                <p className="text-gray-700">{formData.phone}</p>
+                                            </div>
+                                            <div className="border-t pt-4">
+                                                <h4 className="font-semibold mb-2">Order Summary</h4>
+                                                {cart.map((item, index) => (
+                                                    <div key={index} className="flex justify-between mb-2">
+                                                        <span className="text-gray-700">{item.event.name} ({item.quantity}x)</span>
+                                                        <span className="font-semibold">${item.total.toFixed(2)}</span>
+                                                    </div>
+                                                ))}
+                                                <div className="border-t pt-2 mt-2">
+                                                    <div className="flex justify-between mb-1">
+                                                        <span className="text-gray-700">Subtotal:</span>
+                                                        <span>${cartTotal.toFixed(2)}</span>
+                                                    </div>
+                                                    <div className="flex justify-between mb-1">
+                                                        <span className="text-gray-700">Service Fee:</span>
+                                                        <span>${serviceFee.toFixed(2)}</span>
+                                                    </div>
+                                                    <div className="flex justify-between text-xl font-bold text-purple-600">
+                                                        <span>Total:</span>
+                                                        <span>${finalTotal.toFixed(2)}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="flex space-x-4">
+                                            <button onClick={() => setBookingStep(2)} className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300">
+                                                Back
+                                            </button>
+                                            <button onClick={completeBooking} className="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-bold">
+                                                Confirm & Pay
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<TicketBookingSystem />, document.getElementById('root'));
+    </script>
+</body>
+</html>
